@@ -1,1 +1,1 @@
-# CatSeed-DETR
+# CatSeed-DETR: Roman Grism Extractor
