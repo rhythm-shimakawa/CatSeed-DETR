@@ -1,0 +1,47 @@
+{
+  "name": "CatSeed-DETR",
+  "version": "0.1.0",
+  "file": "catseed_v0.1.onnx",
+  "architecture": {
+    "params_million": 7.9,
+    "backbone": "anisotropic-stride CNN (32 dispersion / 8 spatial)",
+    "encoder_layers": 3,
+    "decoder_layers": 3,
+    "num_free_queries": 32,
+    "free_anchors": "grid-initialized, learnable",
+    "box_refinement": "iterative (per decoder layer)",
+    "inputs": {
+      "x": "(B,3,512,512) float32 asinh((value)/(3*sigma_g)) channels [R,M,C]",
+      "seed_anchors": "(B,S,4) float32 cxcywh in [0,1], tile-relative",
+      "seed_feats": "(B,S,4) float32 [log10(F_pred)/3, sigma_x/3, (mag-23)/3, log10(SNR)/2]",
+      "seed_mask": "(B,S) bool, True=valid"
+    },
+    "outputs": {
+      "seed_vis": "(B,S) visibility logits",
+      "seed_boxes": "(B,S,4) cxcywh [0,1]",
+      "free_logits": "(B,32,4) class logits [bg,c1,c2,c3]",
+      "free_boxes": "(B,32,4) cxcywh [0,1]"
+    }
+  },
+  "training": {
+    "data": "Wang et al. (2022a) HLSS grism simulation, FOV0 roll0 dither0x0y SCA1-5 (IRSA DOI 10.26131/IRSA548)",
+    "epochs": 500,
+    "class2_supervision": "synthetic line-emitter injection only (real counterpart-free emitters are undetectable at single-exposure depth)",
+    "class3_supervision": "synthetic artifact injection (ghost/streak/halo)"
+  },
+  "validation_heldout_same_simulation": {
+    "seed_visibility_auc": 0.988,
+    "seed_visibility_calibration": "reliability curve ~diagonal",
+    "class2_injected_recall_overall": 0.89,
+    "class2_recall_by_snr_bins_lt10_10to20_gt20": [0.72, 0.85, 0.97],
+    "class3_injected_recall": 0.99
+  },
+  "onnx": {"opset": 18, "dynamic_axes": ["batch", "seeds"],
+           "parity_vs_pytorch_max_abs_diff": 2e-05},
+  "caveats": [
+    "trained and validated on simulation only; unverified on Roman Research Nexus / I-Sim products and real observations",
+    "geometry calibration constants are simulation-specific",
+    "training data lacks 0th/2nd orders and cosmic rays",
+    "class-2 rows on real frames are unvetted candidates"
+  ]
+}
