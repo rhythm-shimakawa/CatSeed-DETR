@@ -96,13 +96,22 @@ python scripts/download_data.py --out data --fov 0 --roll 0 --dither 0x_0y --sca
 ```
 
 **Adapting to other data** (untested — see the notice above): you would need
-(a) a direct-image detection catalog in the MOT column layout, (b) an aXe
-configuration matching your grism's trace/dispersion solution, and
-(c) verification of two calibration constants baked into the geometry model
-(`x0_shift`, `row_ref`, `disp_sign` in `catseed/fieldgeom.py`), which were
-measured on the Wang et al. simulation. Stage 1 prints an isolated-source
-flux calibration (`fluxcal_isolated`) that should come out near slope ≈ 1;
-a strongly discrepant slope indicates a geometry mismatch.
+(a) a direct-image detection catalog in the MOT column layout, (b) a trace /
+dispersion solution for your grism data, and (c) verification of the
+calibration constants baked into the geometry model (`x0_shift`, `row_ref`,
+`disp_sign` in `catseed/fieldgeom.py`), which were measured on the Wang
+et al. simulation. Stage 1 prints an isolated-source flux calibration
+(`fluxcal_isolated`) that should come out near slope ≈ 1; a strongly
+discrepant slope indicates a geometry mismatch.
+
+**Note on trace solutions:** the aXe-format configuration files consumed by
+this package are specific to the Wang et al. (2022a) release; newer Roman
+data products and simulations generally do **not** ship aXe-format files
+(different suites use their own trace-solution formats, and official
+calibration reference files for WFI spectroscopy are still in development).
+A configuration-free self-calibration mode — deriving the field-dependent
+trace geometry directly from bright traces and emission-line positions in
+the data — is planned for a future release.
 
 ## Quickstart
 
@@ -210,4 +219,4 @@ use.
 
 ## Contact
 
-[Rhythm Shimakawa](https://rhythm-shimakawa.github.io/)
+Rhythm Shimakawa — <rhythm.shimakawa@gmail.com>
